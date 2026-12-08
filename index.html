@@ -279,6 +279,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)
 .gdots span{width:8px;height:8px;border-radius:50%;background:var(--chip);transition:.2s}
 .gdots span.on{background:var(--primary);transform:scale(1.25)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pgrid .pitem:first-child{grid-column:span 2;grid-row:span 2}
 .pitem,.padd{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--chip)}
 .pitem img{width:100%;height:100%;object-fit:cover;display:block}
 .pitem button{position:absolute;bottom:5px;width:30px;height:30px;border:none;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:1rem;cursor:pointer}
@@ -669,6 +670,16 @@ html.wizing main,html.wizing .app,html.wizing #app{padding-bottom:16px!important
 .wz-step>.three .label-row label{margin:0!important;height:auto!important;min-height:0!important}
 .wz-step>.three .label-row{margin:0 0 8px!important}
 .wz-nav .btn-primary,.wz-nav .btn-soft{margin:0!important}
+
+/* v3.8 — обновяване и 5 снимки */
+.upd-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:12px}
+.upd-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.upd-v{font:600 .95rem var(--fb)}.upd-v b{font-family:var(--fd)}
+.upd-st{font:700 .78rem var(--fb);padding:6px 11px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.upd-st.ok{background:#E2EBD3;color:#3E6B2A}.upd-st.new{background:var(--primary);color:var(--on-primary);animation:updPulse 1.6s ease-in-out infinite}
+.upd-st.err{background:#F6DADA;color:#9A2A2A}.upd-st.busy{opacity:.7}
+@keyframes updPulse{50%{transform:scale(1.05)}}
+html.noanim .upd-st.new{animation:none}
 </style>
 </head>
 <body>
@@ -958,6 +969,15 @@ html.wizing main,html.wizing .app,html.wizing #app{padding-bottom:16px!important
       <p class="muted" style="margin:0">Токенът се пази само в този браузър. Напомнянията работят, докато приложението е отворено; за сигурност ползвай бутона „Календар“ на хляба.</p>
     </div>
 
+    <h3 class="sec" style="margin-top:22px"><i data-ic="download"></i>Обновяване</h3>
+    <div class="upd-card" id="updCard">
+      <div class="upd-top"><div class="upd-v">Версия <b class="appv"></b></div><div class="upd-st" id="updStatus">Не е проверявано</div></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button type="button" class="btn-primary" id="updBtn" onclick="checkUpdate(true)"><i data-ic="repeat"></i>Провери за обновление</button>
+      </div>
+      <p class="muted" id="updNote" style="margin:8px 0 0"></p>
+    </div>
+
     <h3 class="sec" style="margin-top:22px"><i data-ic="download"></i>Резервно копие</h3>
     <div class="btn-row" style="margin-top:12px">
       <button type="button" class="btn-soft" onclick="exportData()"><i data-ic="download"></i>Експорт</button>
@@ -1033,7 +1053,7 @@ html.wizing main,html.wizing .app,html.wizing #app{padding-bottom:16px!important
           <div class="tagadd"><input type="text" id="edit_newTag" placeholder="нов етикет…" maxlength="24"><button type="button" class="btn-soft" onclick="addEditTag()"><i data-ic="plus"></i>Добави</button></div></div>
         <div class="form-group"><label>Снимки <span class="muted" id="edit_photoCount"></span></label>
           <div class="pgrid" id="edit_photoGrid"></div>
-          <div class="muted" style="margin-top:6px">До 3 снимки · автоматично се свиват. Натисни ★ за главна.</div>
+          <div class="muted" style="margin-top:6px">До 5 снимки · автоматично се свиват. Натисни ★ за главна.</div>
           <input type="file" id="edit_photoFile" accept="image/*" multiple style="display:none">
         </div>
         <div class="form-group"><label>Бележки</label><textarea id="edit_notes" rows="3" placeholder="Корица, сечение, вкус, какво да променя…"></textarea></div>
@@ -1165,7 +1185,7 @@ function showTab(name) {
   if (name === 'diary') renderHistory();
   window.scrollTo(0, 0);
 }
-const APP_VERSION = '3.7.2';
+const APP_VERSION = '3.8.0';
 const userName = () => (localStorage.getItem('hlebIvo_userName') || '').trim();
 function renderGreeting() {
   const h = new Date().getHours(), g = h < 5 ? 'Лека нощ' : h < 11 ? 'Добро утро' : h < 18 ? 'Добър ден' : 'Добър вечер';
@@ -2065,7 +2085,8 @@ function deleteEntry(id) {
   const removed = breadHistory.splice(i, 1)[0]; persist(); renderAll();
   toast('Записът е изтрит', {label: 'Върни', ms: 7000, icon: 'trash', action: () => { breadHistory.splice(i, 0, removed); persist(); renderAll(); }});
 }
-const photosOf = e => (Array.isArray(e.photos) ? e.photos : (e.photo ? [e.photo] : [])).filter(x => typeof x === 'string' && x).slice(0, 3);
+const MAX_PH = 5;
+const photosOf = e => (Array.isArray(e.photos) ? e.photos : (e.photo ? [e.photo] : [])).filter(x => typeof x === 'string' && x).slice(0, MAX_PH);
 let galIdx = 0;
 function viewPhoto(id) {
   const e = byId(id), ph = e ? photosOf(e) : []; if (!ph.length) return;
@@ -2096,9 +2117,9 @@ function buildRateChips() {
 }
 function setRating(v) { $('edit_rating').value = v; document.querySelectorAll('#edit_ratingChips button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
 function renderPhotoGrid() {
-  $('edit_photoCount').textContent = editPhotos.length ? `(${editPhotos.length}/3)` : '';
+  $('edit_photoCount').textContent = editPhotos.length ? `(${editPhotos.length}/${MAX_PH})` : '';
   $('edit_photoGrid').innerHTML = editPhotos.map((src, i) => `<div class="pitem"><img src="${esc(src)}" alt="">${i === 0 ? '<span class="pb">Главна</span>' : ''}<button type="button" class="pm ${i === 0 ? 'on' : ''}" aria-label="Главна" onclick="mainPhoto(${i})">★</button><button type="button" class="px" aria-label="Махни" onclick="removePhoto(${i})">✕</button></div>`).join('')
-    + (editPhotos.length < 3 ? `<button type="button" class="padd" aria-label="Добави снимка" onclick="$('edit_photoFile').click()">+</button>` : '');
+    + (editPhotos.length < MAX_PH ? `<button type="button" class="padd" aria-label="Добави снимка" onclick="$('edit_photoFile').click()">+</button>` : '');
 }
 function removePhoto(i) { editPhotos.splice(i, 1); renderPhotoGrid(); }
 function mainPhoto(i) { editPhotos.unshift(editPhotos.splice(i, 1)[0]); renderPhotoGrid(); }
@@ -2124,7 +2145,7 @@ function openEdit(id) {
   openModal('editModal');
 }
 $('edit_photoFile').addEventListener('change', async ev => {
-  const files = [...ev.target.files].slice(0, 3 - editPhotos.length); ev.target.value = '';
+  const files = [...ev.target.files].slice(0, MAX_PH - editPhotos.length); ev.target.value = '';
   for (const f of files) {
     try { editPhotos.push(await resizeImage(f)); } catch (err) { toast('Снимката не може да се прочете', {icon: 'alert', warn: true}); }
   }
@@ -2176,7 +2197,7 @@ $('editBreadForm').addEventListener('submit', ev => {
   e.roomTemp = $('edit_roomTemp').value; e.ovenTemp = $('edit_ovenTemp').value; e.ovenMode = $('edit_ovenMode').value; e.vessel = $('edit_vessel').value;
   if (Object.keys(editCrit).length) e.ratings = Object.assign({}, editCrit); else delete e.ratings;
   if (editTags.length) e.tags = editTags.slice(); else delete e.tags;
-  delete e.photo; if (editPhotos.length) e.photos = editPhotos.slice(0, 3); else delete e.photos;
+  delete e.photo; if (editPhotos.length) e.photos = editPhotos.slice(0, MAX_PH); else delete e.photos;
   if (!persist()) { Object.keys(e).forEach(k => delete e[k]); Object.assign(e, JSON.parse(backup)); return; }
   closeModal('editModal'); renderAll(); checkReminders(); toast('Запазено', {icon: 'check'}); if (+e.rating >= 9 && prevR < 9) confetti();
 });
@@ -2733,6 +2754,45 @@ $('welcome_name').addEventListener('keydown', ev => { if (ev.key === 'Enter') { 
    теми, анимации, закваска в „Сега“
    ==================================================================== */
 
+
+/* ---------- Обновяване ---------- */
+const REL_API = 'https://api.github.com/repos/ivo831012/kvasivo/releases/tags/latest';
+const APK_URL = 'https://github.com/ivo831012/kvasivo/releases/download/latest/Samun.apk';
+const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; };
+let updInfo = null;
+function updUi(state, text, note) {
+  const st = $('updStatus'), b = $('updBtn'), n = $('updNote'); if (!st) return;
+  st.textContent = text; st.className = 'upd-st ' + state; n.textContent = note || '';
+  if (state === 'new') { b.innerHTML = ic('download') + (NATIVE ? 'Свали и инсталирай ' : 'Обнови сега ') + esc(updInfo.v); b.onclick = doUpdate; }
+  else { b.innerHTML = ic('repeat') + 'Провери за обновление'; b.onclick = () => checkUpdate(true); }
+  b.disabled = state === 'busy';
+}
+async function checkUpdate(manual) {
+  if (manual) updUi('busy', 'Проверявам…');
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+    const r = await fetch(REL_API, {headers: {Accept: 'application/vnd.github+json'}, signal: ctl.signal, cache: 'no-store'}); clearTimeout(tm);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(), m = /(\d+\.\d+\.\d+)/.exec(j.name || j.tag_name || ''); if (!m) throw new Error('версията не е ясна');
+    updInfo = {v: m[1], when: j.published_at};
+    try { localStorage.setItem('samunUpdChk', String(Date.now())); } catch (e) {}
+    if (verCmp(m[1], APP_VERSION) > 0) { updUi('new', 'Има нова версия ' + m[1], NATIVE ? 'Свали файла и го отвори, за да се обнови върху сегашното. Данните ти остават.' : 'Ще презаредя приложението с новата версия.'); return true; }
+    updUi('ok', 'Имаш последната версия', ''); return false;
+  } catch (err) {
+    if (manual) updUi('err', 'Няма връзка с интернет', 'Опитай пак, когато имаш връзка.');
+    return false;
+  }
+}
+async function doUpdate() {
+  if (NATIVE) { window.open(APK_URL, '_blank'); toast('Свалям файла — отвори го, когато завърши', {icon: 'download'}); return; }
+  try { if ('serviceWorker' in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(x => x.unregister())); } if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+  location.reload();
+}
+function autoUpdateCheck() {
+  let last = 0; try { last = +localStorage.getItem('samunUpdChk') || 0; } catch (e) {}
+  if (Date.now() - last < 12 * 3600e3) return;
+  setTimeout(async () => { if (await checkUpdate(false)) toast('Има нова версия ' + updInfo.v + ' — Настройки → Обновяване', {icon: 'download'}); }, 3500);
+}
 /* ---------- Снимки в IndexedDB (без лимита от 5 MB) ---------- */
 let idbPromise = null;
 function idb() {
@@ -2754,7 +2814,7 @@ async function bootPhotos() {
   try {
     await idb();
     const keys = new Set(await idbKeys());
-    for (const e of breadHistory) if (Array.isArray(e.photos) && e.photos.length) { await idbSet(e.id, e.photos.slice(0, 3)); photoSig[e.id] = photosSig(e); }
+    for (const e of breadHistory) if (Array.isArray(e.photos) && e.photos.length) { await idbSet(e.id, e.photos.slice(0, MAX_PH)); photoSig[e.id] = photosSig(e); }
     for (const e of breadHistory) if (!(Array.isArray(e.photos) && e.photos.length) && keys.has(e.id)) {
       const p = await idbGet(e.id); if (Array.isArray(p) && p.length) { e.photos = p; photoSig[e.id] = photosSig(e); }
     }
@@ -2886,6 +2946,7 @@ function confetti() {
 async function boot() {
 hydrateIcons(); fillMethodSelect('new_method'); fillMethodSelect('edit_method'); renderStepsEd('new'); renderStepsEd('edit'); buildWizard(); buildEditTabs(); load(); buildRateChips(); await bootPhotos();
 document.querySelectorAll('.appv').forEach(x => x.textContent = APP_VERSION);
+autoUpdateCheck();
 try { applyKitchen(localStorage.getItem('hlebIvo_kitchen') === '1'); } catch (e) {}
 renderAll();
 showTab(breadHistory.some(isActive) ? 'now' : (breadHistory.length ? 'diary' : 'new'));
