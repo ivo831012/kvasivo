@@ -1,4 +1,4 @@
-name: Самун APK
+name: Ръж APK
 
 on:
   push:
@@ -87,4 +87,4 @@ jobs:
         run: |
           VER=$(grep -oP "APP_VERSION = '\K[0-9.]+" index.html)
           gh release delete latest --cleanup-tag -y || true
-          gh release create latest Samun.apk --title "Самун $VER" --notes "Самун $VER — Android приложение. Свали Samun.apk и го инсталирай върху старата версия (данните остават)." --latest
+          gh release create latest Samun.apk --title "Ръж $VER" --notes "Ръж $VER — Android приложение. Свали Samun.apk и го инсталирай върху старата версия (данните остават)." --latest

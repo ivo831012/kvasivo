@@ -45,12 +45,12 @@ const perms = [
 x = x.replace('</manifest>', '    ' + perms.join('\n    ') + '\n</manifest>');
 fs.writeFileSync(mp, x);
 
-// 4) малка иконка за известията (бял силует на самун)
+// 4) малка иконка за известията (бял силует на житен клас — Ръж)
 const dr = path.join(app, 'src', 'main', 'res', 'drawable');
 fs.mkdirSync(dr, { recursive: true });
 fs.writeFileSync(path.join(dr, 'ic_stat_samun.xml'), `<vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-  <path android:fillColor="#FFFFFFFF" android:pathData="M2.5,15.5c0,-5 4.4,-9 9.5,-9s9.5,4 9.5,9c0,1.1 -0.9,2 -2,2h-15c-1.1,0 -2,-0.9 -2,-2z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M11.2,10 h1.6 v13 h-1.6zM12,1 C13.8,2.8 14.1,4.9 12,7.4 C9.9,4.9 10.2,2.8 12,1 zM11.4,11.5 C8.2,11.7 6.4,10.0 6.3,7.1 C9.4,6.9 11.2,8.6 11.4,11.5 zM12.6,11.5 C15.8,11.7 17.6,10.0 17.7,7.1 C14.6,6.9 12.8,8.6 12.6,11.5 zM11.4,15.5 C8.2,15.7 6.4,14.0 6.3,11.1 C9.4,10.9 11.2,12.6 11.4,15.5 zM12.6,15.5 C15.8,15.7 17.6,14.0 17.7,11.1 C14.6,10.9 12.8,12.6 12.6,15.5 zM11.4,19.5 C8.2,19.7 6.4,18.0 6.3,15.1 C9.4,14.9 11.2,16.6 11.4,19.5 zM12.6,19.5 C15.8,19.7 17.6,18.0 17.7,15.1 C14.6,14.9 12.8,16.6 12.6,19.5 z"/>
 </vector>
 `);
 console.log('Подготвено: версия ' + versionName + ' (код ' + versionCode + ')');
